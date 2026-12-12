@@ -3,62 +3,102 @@
 <head>
 <meta charset="utf-8">
 <title>Objetos Perdidos · Campus</title>
-<meta name="claude:search" content="Aplicación web de objetos perdidos y encontrados para estudiantes de una universidad. Permite buscar y filtrar reportes por categoría y lugar del campus, publicar un objeto perdido o encontrado con validación y contactar a la otra persona. Estilo limpio con tarjetas, similar a un tablón de anuncios de campus.">
+<meta name="claude:search" content="Aplicación web de objetos perdidos y encontrados para estudiantes de una universidad. Permite buscar con lenguaje informal y sinónimos, filtrar por categoría y lugar del campus, publicar un objeto perdido o encontrado con validación y contactar a la otra persona.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header><div class="wrap top">
   <div class="brand"><div class="logo" aria-hidden="true">🔎</div><div>Objetos Perdidos<small>Campus universitario</small></div></div>
-  <button class="btn ghost" id="openTop" type="button">Reportar</button>
+  <button class="btn ghost" data-open="" type="button">＋ Reportar</button>
 </div></header>
 
 <main class="wrap">
   <section class="hero">
     <h1>¿Perdiste algo en el campus? Búscalo aquí.</h1>
-    <p>Revisa los objetos encontrados o publica lo que perdiste para que otros te ayuden.</p>
+    <p>Escribe como lo dirías normalmente: <em>cel</em>, <em>cascos</em>, <em>buzo</em>, <em>termo</em>… nosotros entendemos los sinónimos.</p>
+    <div class="quick">
+      <button class="qa lost" type="button" data-open="lost"><span class="qi" aria-hidden="true">😟</span><span><b>Perdí algo</b><small>Publícalo para que te avisen si aparece</small></span></button>
+      <button class="qa found" type="button" data-open="found"><span class="qi" aria-hidden="true">🙌</span><span><b>Encontré algo</b><small>Ayuda a que vuelva con su dueño</small></span></button>
+    </div>
+    <ol class="steps" aria-label="Cómo funciona">
+      <li><b>1</b>Busca con tus palabras</li>
+      <li><b>2</b>Si no aparece, publícalo</li>
+      <li><b>3</b>Contacta y acuerden la entrega</li>
+    </ol>
   </section>
 
-  <div class="tabs" role="group" aria-label="Tipo de reporte">
-    <button class="tab" data-tab="all" aria-pressed="true" type="button">Todos<span id="c-all"></span></button>
-    <button class="tab" data-tab="found" aria-pressed="false" type="button">Encontrados<span id="c-found"></span></button>
-    <button class="tab" data-tab="lost" aria-pressed="false" type="button">Perdidos<span id="c-lost"></span></button>
+  <div class="searchbox">
+    <span aria-hidden="true">🔎</span>
+    <input id="q" type="search" placeholder="¿Qué buscas? Ej.: cel, llaves, mochila, audífonos…" aria-label="Buscar objeto" aria-describedby="qhint" autocomplete="off">
+    <button id="clearQ" type="button" class="clr" aria-label="Borrar búsqueda" hidden>×</button>
   </div>
+  <div class="qhint" id="qhint" aria-live="polite"></div>
 
-  <div class="filters">
-    <input id="q" type="search" placeholder="Buscar: mochila, llaves, audífonos…" aria-label="Buscar">
-    <select id="fcat" aria-label="Categoría"></select>
+  <div class="chips" id="cats" role="group" aria-label="Categoría"></div>
+
+  <div class="bar">
+    <div class="tabs" role="group" aria-label="Tipo de reporte">
+      <button class="tab" data-tab="all" aria-pressed="true" type="button">Todos<span id="c-all"></span></button>
+      <button class="tab" data-tab="found" aria-pressed="false" type="button">Encontrados<span id="c-found"></span></button>
+      <button class="tab" data-tab="lost" aria-pressed="false" type="button">Perdidos<span id="c-lost"></span></button>
+    </div>
     <select id="floc" aria-label="Lugar"></select>
   </div>
-  <label class="chk"><input type="checkbox" id="showDone"> Mostrar objetos ya resueltos</label>
+
+  <div class="resbar">
+    <span id="rescount"></span>
+    <label class="chk"><input type="checkbox" id="showDone"> Ver resueltos</label>
+    <button class="link" type="button" data-clear hidden id="clearAll">Limpiar filtros</button>
+  </div>
 
   <div class="grid" id="grid" aria-live="polite"></div>
 </main>
 
-<button class="btn fab" id="openFab" type="button">＋ Reportar objeto</button>
+<button class="btn fab" data-open="" type="button">＋ Reportar objeto</button>
 
 <div class="overlay" id="ovForm" role="dialog" aria-modal="true" aria-labelledby="ft">
   <form class="sheet" id="form" novalidate>
     <button class="x" type="button" data-close aria-label="Cerrar">×</button>
     <h2 id="ft">Reportar un objeto</h2>
-    <p class="hint">Tu correo solo se muestra al abrir el detalle del reporte.</p>
+    <p class="hint">Solo te llevará un minuto. Tu correo se muestra únicamente al abrir el detalle del reporte.</p>
     <fieldset class="seg">
       <legend class="hint" style="padding:0;margin-bottom:6px">¿Qué ocurrió?</legend>
-      <label><input type="radio" name="type" value="lost" checked> Perdí algo</label>
-      <label><input type="radio" name="type" value="found"> Encontré algo</label>
+      <label><input type="radio" name="type" value="lost" checked> 😟 Perdí algo</label>
+      <label><input type="radio" name="type" value="found"> 🙌 Encontré algo</label>
     </fieldset>
-    <div class="field"><label for="title">¿Qué objeto es?</label><input id="title" maxlength="60" placeholder="Ej.: Calculadora científica Casio"><div class="err" id="e-title"></div></div>
-    <div class="two">
-      <div class="field"><label for="cat">Categoría</label><select id="cat"></select><div class="err" id="e-cat"></div></div>
-      <div class="field"><label for="loc">Lugar</label><select id="loc"></select><div class="err" id="e-loc"></div></div>
+
+    <div class="field">
+      <div class="lrow"><label for="title" id="l-title">¿Qué perdiste?</label><small class="count" id="n-title">0/60</small></div>
+      <input id="title" maxlength="60" placeholder="Ej.: Celular Samsung negro, llaves con llavero rojo">
+      <div class="err" id="e-title"></div>
     </div>
-    <div class="field"><label for="date">Fecha aproximada</label><input id="date" type="date"><div class="err" id="e-date"></div></div>
-    <div class="field"><label for="desc">Descripción</label><textarea id="desc" maxlength="300" placeholder="Color, marca, señas particulares… Evita datos que solo el dueño debería conocer."></textarea><div class="err" id="e-desc"></div></div>
     <div class="two">
-      <div class="field"><label for="name">Tu nombre</label><input id="name" maxlength="40" autocomplete="name"><div class="err" id="e-name"></div></div>
+      <div class="field"><label for="cat">Categoría</label><select id="cat"></select><div class="ok" id="cathint"></div><div class="err" id="e-cat"></div></div>
+      <div class="field"><label for="loc" id="l-loc">¿Dónde lo perdiste?</label><select id="loc"></select><div class="err" id="e-loc"></div></div>
+    </div>
+    <div class="field">
+      <label for="date">¿Cuándo?</label>
+      <div class="datechips" role="group" aria-label="Fecha rápida">
+        <button type="button" class="chip sm" data-days="0">Hoy</button>
+        <button type="button" class="chip sm" data-days="1">Ayer</button>
+        <button type="button" class="chip sm" data-days="2">Antier</button>
+        <button type="button" class="chip sm" data-days="7">Hace una semana</button>
+      </div>
+      <input id="date" type="date">
+      <div class="err" id="e-date"></div>
+    </div>
+    <div class="field">
+      <div class="lrow"><label for="desc">Descripción</label><small class="count" id="n-desc">0/300</small></div>
+      <textarea id="desc" maxlength="300"></textarea>
+      <div class="hint" id="h-desc"></div>
+      <div class="err" id="e-desc"></div>
+    </div>
+    <div class="two">
+      <div class="field"><label for="name">Tu nombre</label><input id="name" maxlength="40" autocomplete="name" placeholder="Ej.: Laura Méndez"><div class="err" id="e-name"></div></div>
       <div class="field"><label for="mail">Correo de contacto</label><input id="mail" type="email" autocomplete="email" placeholder="tu@universidad.edu"><div class="err" id="e-mail"></div></div>
     </div>
-    <div class="actions"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn" type="submit">Publicar reporte</button></div>
+    <div class="actions"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn" type="submit" id="submitBtn">Publicar reporte</button></div>
   </form>
 </div>
 
