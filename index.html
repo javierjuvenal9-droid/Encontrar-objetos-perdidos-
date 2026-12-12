@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Objetos Perdidos · Campus</title>
+<meta name="claude:search" content="Aplicación web de objetos perdidos y encontrados para estudiantes de una universidad. Permite buscar y filtrar reportes por categoría y lugar del campus, publicar un objeto perdido o encontrado con validación y contactar a la otra persona. Estilo limpio con tarjetas, similar a un tablón de anuncios de campus.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><div class="logo" aria-hidden="true">🔎</div><div>Objetos Perdidos<small>Campus universitario</small></div></div>
+  <button class="btn ghost" id="openTop" type="button">Reportar</button>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>¿Perdiste algo en el campus? Búscalo aquí.</h1>
+    <p>Revisa los objetos encontrados o publica lo que perdiste para que otros te ayuden.</p>
+  </section>
+
+  <div class="tabs" role="group" aria-label="Tipo de reporte">
+    <button class="tab" data-tab="all" aria-pressed="true" type="button">Todos<span id="c-all"></span></button>
+    <button class="tab" data-tab="found" aria-pressed="false" type="button">Encontrados<span id="c-found"></span></button>
+    <button class="tab" data-tab="lost" aria-pressed="false" type="button">Perdidos<span id="c-lost"></span></button>
+  </div>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="Buscar: mochila, llaves, audífonos…" aria-label="Buscar">
+    <select id="fcat" aria-label="Categoría"></select>
+    <select id="floc" aria-label="Lugar"></select>
+  </div>
+  <label class="chk"><input type="checkbox" id="showDone"> Mostrar objetos ya resueltos</label>
+
+  <div class="grid" id="grid" aria-live="polite"></div>
+</main>
+
+<button class="btn fab" id="openFab" type="button">＋ Reportar objeto</button>
+
+<div class="overlay" id="ovForm" role="dialog" aria-modal="true" aria-labelledby="ft">
+  <form class="sheet" id="form" novalidate>
+    <button class="x" type="button" data-close aria-label="Cerrar">×</button>
+    <h2 id="ft">Reportar un objeto</h2>
+    <p class="hint">Tu correo solo se muestra al abrir el detalle del reporte.</p>
+    <fieldset class="seg">
+      <legend class="hint" style="padding:0;margin-bottom:6px">¿Qué ocurrió?</legend>
+      <label><input type="radio" name="type" value="lost" checked> Perdí algo</label>
+      <label><input type="radio" name="type" value="found"> Encontré algo</label>
+    </fieldset>
+    <div class="field"><label for="title">¿Qué objeto es?</label><input id="title" maxlength="60" placeholder="Ej.: Calculadora científica Casio"><div class="err" id="e-title"></div></div>
+    <div class="two">
+      <div class="field"><label for="cat">Categoría</label><select id="cat"></select><div class="err" id="e-cat"></div></div>
+      <div class="field"><label for="loc">Lugar</label><select id="loc"></select><div class="err" id="e-loc"></div></div>
+    </div>
+    <div class="field"><label for="date">Fecha aproximada</label><input id="date" type="date"><div class="err" id="e-date"></div></div>
+    <div class="field"><label for="desc">Descripción</label><textarea id="desc" maxlength="300" placeholder="Color, marca, señas particulares… Evita datos que solo el dueño debería conocer."></textarea><div class="err" id="e-desc"></div></div>
+    <div class="two">
+      <div class="field"><label for="name">Tu nombre</label><input id="name" maxlength="40" autocomplete="name"><div class="err" id="e-name"></div></div>
+      <div class="field"><label for="mail">Correo de contacto</label><input id="mail" type="email" autocomplete="email" placeholder="tu@universidad.edu"><div class="err" id="e-mail"></div></div>
+    </div>
+    <div class="actions"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn" type="submit">Publicar reporte</button></div>
+  </form>
+</div>
+
+<div class="overlay" id="ovDetail" role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="sheet" id="detail"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
